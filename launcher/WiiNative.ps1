@@ -137,6 +137,13 @@ $allBox.BackColor = $panelBg
 $allBox.ForeColor = $dim
 $allBox.Height = 26
 
+$installedBox = New-Object System.Windows.Forms.CheckBox
+$installedBox.Text = 'Installed only'
+$installedBox.Dock = 'Top'
+$installedBox.BackColor = $panelBg
+$installedBox.ForeColor = $dim
+$installedBox.Height = 26
+
 $list = New-Object System.Windows.Forms.ListView
 $list.View = 'Details'
 $list.FullRowSelect = $true
@@ -153,6 +160,7 @@ $list.BorderStyle = 'FixedSingle'
 # Docked children lay out in reverse add order: the fill first, then the top strips.
 $left.Controls.Add($list)
 $left.Controls.Add($allBox)
+$left.Controls.Add($installedBox)
 $left.Controls.Add($filter)
 
 # --- right: the picked game -----------------------------------------------------------
@@ -308,7 +316,9 @@ function Restore-Selection {
         if ($needle -and $game.title -notlike "*$needle*") { continue }
         $yearText = if ($game.year) { [string]$game.year } else { '' }
         $yearNum = if ($game.year) { [int]$game.year } else { 0 }
-        $rows.Add([pscustomobject]@{ Game = $game; Year = $yearText; YearNum = $yearNum; Status = (Get-RowStatus $game) })
+        $rowStatus = Get-RowStatus $game
+        if ($installedBox.Checked -and $rowStatus -notlike 'ready*' -and $rowStatus -notlike 'update*') { continue }
+        $rows.Add([pscustomobject]@{ Game = $game; Year = $yearText; YearNum = $yearNum; Status = $rowStatus })
     }
     if ($script:sortColumn -ge 0) {
         # A column header was clicked: sort on it, title breaking ties, direction toggled.
@@ -495,6 +505,14 @@ $list.Add_ColumnClick({
         $script:sortColumn = $e.Column
         $script:sortAscending = $true
     }
+    $labels = @('Game', 'Year', 'Ready')
+    for ($i = 0; $i -lt $labels.Count; $i++) {
+        $list.Columns[$i].Text = $labels[$i]
+        if ($i -eq $script:sortColumn) {
+            if ($script:sortAscending) { $list.Columns[$i].Text = $labels[$i] + ' ^' }
+            else { $list.Columns[$i].Text = $labels[$i] + ' v' }
+        }
+    }
     Restore-Selection
 })
 $list.Add_DoubleClick({
@@ -503,6 +521,7 @@ $list.Add_DoubleClick({
 })
 $filter.Add_TextChanged({ Restore-Selection })
 $allBox.Add_CheckedChanged({ Restore-Selection })
+$installedBox.Add_CheckedChanged({ Restore-Selection })
 
 $installButton.Add_Click({
     $game = Selected-Game
@@ -608,6 +627,13 @@ if ($SelfTest) {
     if ($first -gt $last) { Write-Host 'selftest FAILED: sorting did not sort'; exit 1 }
     $script:sortColumn = -1
     Restore-Selection
+    $allRows = $list.Items.Count
+    $installedBox.Checked = $true
+    [System.Windows.Forms.Application]::DoEvents()
+    Write-Host ("selftest: installed only -> {0} of {1} rows" -f $list.Items.Count, $allRows)
+    if ($list.Items.Count -ge $allRows) { Write-Host 'selftest FAILED: installed only kept every row'; exit 1 }
+    $installedBox.Checked = $false
+    [System.Windows.Forms.Application]::DoEvents()
     $form.Close()
     Write-Host 'selftest OK'
     exit 0

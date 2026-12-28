@@ -18,7 +18,8 @@ you bring your own disc image, and the game asks for it on its first start.
 3. Pick a game, press **Install** (it downloads that project's latest Windows release from
    GitHub into `%LOCALAPPDATA%\WiiNative\games\<id>`), then **Play**.
 
-The window has a filter box (type to narrow the list), **Play**, **Install**, **Folder**
+The window has a filter box (type to narrow the list), an **Installed only** switch (just
+the games on this PC), **Play**, **Install**, **Folder**
 (the game's folder), **Project page**, **Backups**, **Check updates** (asks GitHub for each
 installed game's latest release and flags the ones that moved) and **Remove** (deletes the
 game's folder after a Yes/No). Click a column header to sort by name, year or status.
