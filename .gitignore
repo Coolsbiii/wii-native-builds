@@ -1,0 +1,8 @@
+# build output
+/dist/
+*.zip
+
+# editor / OS noise
+.vscode/
+.DS_Store
+Thumbs.db

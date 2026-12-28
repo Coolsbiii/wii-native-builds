@@ -1,0 +1,64 @@
+name: Build, test and release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Core and catalog tests
+        shell: pwsh
+        run: ./tests/test-core.ps1
+
+      - name: Every launcher script parses
+        shell: pwsh
+        run: |
+          $bad = 0
+          foreach ($f in 'launcher/core.ps1', 'launcher/dialogs.ps1', 'launcher/WiiNative.ps1') {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD/$f", [ref]$null, [ref]$errors)
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Host "$f`: $_" }
+              $bad++
+            }
+          }
+          if ($bad -gt 0) { exit 1 }
+          Write-Host 'all scripts parse clean'
+
+      - name: Every catalog download is still there
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./tests/test-live.ps1
+
+      - name: Pack the launcher
+        shell: pwsh
+        run: |
+          $out = 'dist/WiiNative'
+          New-Item -ItemType Directory -Force "$out/data" | Out-Null
+          Copy-Item launcher/WiiNative.bat, launcher/WiiNative.ps1, launcher/core.ps1, launcher/dialogs.ps1 $out
+          Copy-Item catalog.json, README.md, LICENSE $out
+          Copy-Item data/wii-titles.json "$out/data"
+          Compress-Archive -Path $out -DestinationPath WiiNative.zip -Force
+          Get-Item WiiNative.zip | ForEach-Object { Write-Host "WiiNative.zip: $([int]($_.Length / 1KB)) KB" }
+
+      - name: Publish the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create latest --title 'Wii Native (latest)' --notes 'The launcher. Unzip WiiNative.zip and double-click WiiNative\WiiNative.bat.'
+          }
+          gh release upload latest WiiNative.zip --clobber
+          Write-Host 'Published WiiNative.zip on the latest release'
