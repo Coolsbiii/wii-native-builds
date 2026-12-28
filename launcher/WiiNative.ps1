@@ -23,9 +23,10 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::S
 . (Join-Path $PSScriptRoot 'core.ps1')
 . (Join-Path $PSScriptRoot 'dialogs.ps1')
 
-function New-Button([string]$Text, [bool]$Primary) {
+function New-Button([string]$Caption, [bool]$Primary) {
+    # $Caption, not $Text: PowerShell names are case-insensitive and $text is the colour.
     $b = New-Object System.Windows.Forms.Button
-    $b.Text = $Text
+    $b.Text = $Caption
     $b.AutoSize = $true
     $b.MinimumSize = New-Object System.Drawing.Size -ArgumentList 104, 36
     $b.FlatStyle = 'Flat'

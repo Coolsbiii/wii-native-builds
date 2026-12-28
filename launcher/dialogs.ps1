@@ -47,8 +47,8 @@ function Show-ProfileDialog($Owner, $Profile, $Games) {
     [void]$medals.Columns.Add('How it is earned', 480)
     foreach ($m in $script:MEDALS) {
         $got = $Profile.medals -contains $m.id
-        $text = if ($got) { "$($m.name)" } else { "(locked) $($m.name)" }
-        $row = New-Object System.Windows.Forms.ListViewItem -ArgumentList $text
+        $rowText = if ($got) { "$($m.name)" } else { "(locked) $($m.name)" }
+        $row = New-Object System.Windows.Forms.ListViewItem -ArgumentList $rowText
         [void]$row.SubItems.Add($m.hint)
         if ($got) { $row.ForeColor = $accent } else { $row.ForeColor = $dim }
         [void]$medals.Items.Add($row)

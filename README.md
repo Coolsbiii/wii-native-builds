@@ -94,7 +94,7 @@ the PowerShell it runs on, and `WiiNative.bat` starts it with `-ExecutionPolicy 
 | `launcher/WiiNative.bat` | Double-click entry point |
 | `tests/test-core.ps1` | No network: catalog checks, asset picker, installed-state, profile, backups |
 | `tests/test-live.ps1` | Against GitHub: every downloadable game's asset pattern still matches its latest release |
-| `.github/workflows/release.yml` | On every push: runs both test scripts, checks the scripts parse, zips `WiiNative.zip` and attaches it to the rolling `latest` release |
+| `.github/workflows/release.yml` | On every push: runs both test scripts, checks the scripts parse, starts the launcher headless (`-SelfTest`), zips `WiiNative.zip` and attaches it to the rolling `latest` release |
 
 Installs go to `%LOCALAPPDATA%\WiiNative\games\<id>`; downloads are cached in
 `%LOCALAPPDATA%\WiiNative\cache\<id>`. Each install leaves a `.release` file holding its
