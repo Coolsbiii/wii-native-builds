@@ -88,6 +88,34 @@
       "notes": "Offline pack. Point it at your own disc image the first time. The release page also has a small separate launcher (wiipartyrecomp-launcher.exe) if you prefer its own window."
     },
     {
+      "id": "RZZP",
+      "title": "MadWorld",
+      "year": 2009,
+      "players": 1,
+      "engine": "static recompilation",
+      "repo": "Taktloss/MadWorldRecomp",
+      "kind": "zip",
+      "asset": "MadWorld-Windows.zip",
+      "exe": ["MadWorld.exe"],
+      "needsDisc": true,
+      "blurb": "MadWorld (Wii, PAL) as a native Windows program: the black-and-white brawler statically recompiled, with cheats, a frame rate page up to 360 fps and its own graphics settings.",
+      "notes": "European disc (RZZP8P, revision 0) as RVZ. Extract the zip completely and start MadWorld.exe; the first start builds the game from your disc (one to ten minutes, about 6 GB). It is a test release: expect bugs."
+    },
+    {
+      "id": "SIIP",
+      "title": "Mario & Sonic at the London 2012 Olympic Games",
+      "year": 2011,
+      "players": 4,
+      "engine": "static recompilation",
+      "repo": "ScourgeLDK/London2012-Recompiled",
+      "kind": "zip",
+      "asset": "London2012-Recompiled.zip",
+      "exe": ["London2012.exe"],
+      "needsDisc": true,
+      "blurb": "Mario & Sonic at the London 2012 Olympic Games running natively on Windows: high priority so it never freezes on a busy PC, HD game screens, 4K and Brazilian Portuguese.",
+      "notes": "European disc (SIIP8P) as .rvz, Vulkan 1.3 and about 8 GB of space. Open London2012.exe, choose your disc and wait about 10 minutes, once; then press Play."
+    },
+    {
       "id": "RGLE",
       "title": "Geometry Wars: Galaxies",
       "year": 2007,
@@ -396,6 +424,20 @@
       "notes": "Extract your disc with Dolphin (Extract Entire Disc), put TFU2PC.exe in that folder (the one with sys\\main.dol) and press LAUNCH; the first build takes about 10 minutes. Needs an AVX2 CPU."
     },
     {
+      "id": "RLDE",
+      "title": "Star Wars: The Clone Wars -- Lightsaber Duels",
+      "year": 2008,
+      "players": 2,
+      "engine": "static recompilation",
+      "repo": "philippberk3l-ops/lightsaber-duels-pc-port",
+      "kind": "zip",
+      "asset": "Lightsaber-Duels-PC-*.zip",
+      "exe": ["LightsaberDuelsPC.exe"],
+      "needsDisc": true,
+      "blurb": "Lightsaber Duels as a native Windows port by static recompilation: two players on one PC, keyboard, mouse or gamepad, and each player can change input in the middle of a duel.",
+      "notes": "Extract your disc with Dolphin (Extract Entire Disc), put LightsaberDuelsPC.exe in that folder (the one with sys\\main.dol) and press LAUNCH; the first build takes about 10 minutes. Needs an AVX2 CPU."
+    },
+    {
       "id": "SB4E",
       "title": "Super Mario Galaxy 2",
       "year": 2010,
@@ -464,6 +506,20 @@
       "needsDisc": true,
       "blurb": "KadeFett's recompilation of the Wii build of Star Wars Battlefront III, running on the PC.",
       "notes": "Opens the project page: take the Windows download from its releases."
+    },
+    {
+      "id": "RBIE",
+      "title": "Harvest Moon: Animal Parade",
+      "year": 2009,
+      "players": 1,
+      "engine": "static recompilation",
+      "repo": "RodoLy/HarvestMoonAnimalParadeRecomp",
+      "kind": "zip",
+      "asset": "HarvestMoonAnimalParade-windows-x64.zip",
+      "exe": ["*.exe"],
+      "needsDisc": true,
+      "blurb": "Harvest Moon: Animal Parade statically recompiled for Windows: the map fills the wide screen, with cheats and a panel to set your money, stamina, tools and items.",
+      "notes": "USA disc (RBIEE9) or European (RBIP99). The project calls it experimental: expect graphical glitches. Unzip, run the exe and point it at your disc; the first start compiles the game once."
     }
   ]
 }

@@ -123,6 +123,27 @@ try {
     Check 'whole library is bigger than the catalog' ($all.Count -eq $games.Count + 2)
     Check 'a soon game says no port yet' ((Get-GameStatusText ($all | Where-Object { $_.kind -eq 'soon' } | Select-Object -First 1)) -eq 'no port yet')
 
+    # the count the header shows: ports plus unported titles, nothing counted twice
+    Check 'the library count adds the unported titles' ((Get-LibraryCount $catalog $titles) -eq $games.Count + 2)
+    Check 'a title listed twice is counted once' ((Get-LibraryCount $catalog @('Some Game Nobody Ported', 'Some Game Nobody Ported')) -eq $games.Count + 1)
+    Check 'a ported title is not counted again' ((Get-LibraryCount $catalog @('Super Mario Galaxy')) -eq $games.Count)
+
+    # settings: the window remembers the checkbox, the picked game and its size
+    $fresh = Read-Settings
+    Check 'a machine with no settings gets the defaults' (-not $fresh.wholeLibrary -and $fresh.lastGame -eq '' -and $fresh.width -eq 0)
+    $fresh.wholeLibrary = $true
+    $fresh.lastGame = 'RMGE'
+    $fresh.width = 1200
+    $fresh.height = 800
+    Save-Settings $fresh
+    $backSettings = Read-Settings
+    Check 'settings come back from disk' ($backSettings.wholeLibrary -and $backSettings.lastGame -eq 'RMGE' -and $backSettings.width -eq 1200 -and $backSettings.height -eq 800)
+    Set-Content -LiteralPath (Get-SettingsPath) -Value 'not json at all'
+    $broken = Read-Settings
+    Check 'broken settings fall back to the defaults' (-not $broken.wholeLibrary -and $broken.width -eq 0)
+
+    Check 'sizes read like a person says them' ((Format-Size 182452224) -eq '174 MB' -and (Format-Size 1610612736) -eq '1.5 GB' -and (Format-Size 4096) -eq '4 KB')
+
     # pack layout: the zip has catalog.json beside the script, the repo one level up
     $packRoot = Join-Path ([IO.Path]::GetTempPath()) ('wiinative-pack-' + [Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force -Path (Join-Path $packRoot 'launcher') | Out-Null

@@ -61,16 +61,24 @@ try {
 }
 $games = @($catalog.games)
 $titles = @(Read-WiiTitles (Find-PackFile 'data/wii-titles.json' $PSScriptRoot))
+$libraryCount = Get-LibraryCount $catalog $titles
 $updates = @{}   # game id -> the newer tag Check updates found
 
 $profile = Read-Profile
-$script:session = $null
+$settings = Read-Settings
+$script:sessions = New-Object System.Collections.ArrayList   # every game running right now
 $script:readyCount = 0
+$script:sortColumn = -1        # -1 keeps the catalog's own order: the good ones first
+$script:sortAscending = $true
+$script:startupPick = [string]$settings.lastGame
 
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'Wii Native -- Wii games that run natively on PC'
 $form.Size = New-Object System.Drawing.Size -ArgumentList 1120, 680
 $form.MinimumSize = New-Object System.Drawing.Size -ArgumentList 940, 560
+if ($settings.width -ge 940 -and $settings.height -ge 560) {
+    $form.Size = New-Object System.Drawing.Size -ArgumentList ([int]$settings.width), ([int]$settings.height)
+}
 $form.StartPosition = 'CenterScreen'
 $form.Font = New-Object System.Drawing.Font -ArgumentList 'Segoe UI', 10
 $form.BackColor = $bg
@@ -91,7 +99,7 @@ $brand.AutoSize = $true
 $brand.Location = New-Object System.Drawing.Point -ArgumentList 18, 8
 
 $tagline = New-Object System.Windows.Forms.Label
-$tagline.Text = "$($games.Count) native ports -- $($titles.Count + $games.Count) Wii titles in the library. You bring your own disc image."
+$tagline.Text = "$($games.Count) native ports -- $libraryCount Wii titles in the library. You bring your own disc image."
 $tagline.ForeColor = $dim
 $tagline.BackColor = [System.Drawing.Color]::Transparent
 $tagline.AutoSize = $true
@@ -123,7 +131,7 @@ $filter.ForeColor = $text
 $filter.BorderStyle = 'FixedSingle'
 
 $allBox = New-Object System.Windows.Forms.CheckBox
-$allBox.Text = "Whole Wii library ($($titles.Count) more titles)"
+$allBox.Text = "Whole Wii library ($($libraryCount - $games.Count) more titles)"
 $allBox.Dock = 'Top'
 $allBox.BackColor = $panelBg
 $allBox.ForeColor = $dim
@@ -286,19 +294,38 @@ function Get-RowStatus($game) {
 }
 
 function Restore-Selection {
-    $wanted = $list.SelectedItems.Count -gt 0 -and $list.SelectedItems[0].Tag.id
+    $wanted = $false
+    if ($list.SelectedItems.Count -gt 0) { $wanted = $list.SelectedItems[0].Tag.id }
+    if (-not $wanted -and $script:startupPick) {
+        $wanted = $script:startupPick
+        $script:startupPick = $null
+    }
     $needle = $filter.Text.Trim()
     $pool = $games
     if ($allBox.Checked) { $pool = @(Get-WholeLibrary $catalog $titles) }
-    $list.BeginUpdate()
-    $list.Items.Clear()
+    $rows = New-Object System.Collections.Generic.List[object]
     foreach ($game in $pool) {
         if ($needle -and $game.title -notlike "*$needle*") { continue }
-        $item = New-Object System.Windows.Forms.ListViewItem -ArgumentList $game.title
-        $year = if ($game.year) { [string]$game.year } else { '' }
-        [void]$item.SubItems.Add($year)
-        [void]$item.SubItems.Add((Get-RowStatus $game))
-        $item.Tag = $game
+        $yearText = if ($game.year) { [string]$game.year } else { '' }
+        $yearNum = if ($game.year) { [int]$game.year } else { 0 }
+        $rows.Add([pscustomobject]@{ Game = $game; Year = $yearText; YearNum = $yearNum; Status = (Get-RowStatus $game) })
+    }
+    if ($script:sortColumn -ge 0) {
+        # A column header was clicked: sort on it, title breaking ties, direction toggled.
+        switch ($script:sortColumn) {
+            0 { $rows = @($rows | Sort-Object @{ Expression = { $_.Game.title.ToLower() } }) }
+            1 { $rows = @($rows | Sort-Object YearNum, @{ Expression = { $_.Game.title.ToLower() } }) }
+            2 { $rows = @($rows | Sort-Object @{ Expression = { $_.Status } }, @{ Expression = { $_.Game.title.ToLower() } }) }
+        }
+        if (-not $script:sortAscending) { [array]::Reverse($rows) }
+    }
+    $list.BeginUpdate()
+    $list.Items.Clear()
+    foreach ($row in $rows) {
+        $item = New-Object System.Windows.Forms.ListViewItem -ArgumentList $row.Game.title
+        [void]$item.SubItems.Add($row.Year)
+        [void]$item.SubItems.Add($row.Status)
+        $item.Tag = $row.Game
         [void]$list.Items.Add($item)
     }
     $list.EndUpdate()
@@ -351,6 +378,7 @@ function Install-Game($game) {
     }
     $file = Join-Path $cache $asset.name
     if (-not (Test-Path -LiteralPath $file) -or (Get-Item -LiteralPath $file).Length -ne $asset.size) {
+        Set-Status "Downloading $($asset.name) ($(Format-Size $asset.size))..."
         Save-Url $asset.browser_download_url $file $asset.size
     }
     $dir = Get-GameDir $game
@@ -392,7 +420,7 @@ function Start-Game($game) {
     }
     if ($exe) {
         $proc = Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe) -PassThru
-        $script:session = @{ Process = $proc; Game = $game; Started = (Get-Date) }
+        [void]$script:sessions.Add(@{ Process = $proc; Game = $game; Started = (Get-Date) })
         Set-Status "Playing $($game.title)... playtime is counting."
         return
     }
@@ -427,30 +455,48 @@ function Check-Updates {
 }
 
 # Every second while a game runs: the clock, and the moment it closes, the session's XP,
-# the profile autosave and a copy of its saves.
+# the profile autosave and a copy of its saves. Several games can run at once; each one
+# gets its own session booked when its own window closes.
 $ticker = New-Object System.Windows.Forms.Timer
 $ticker.Interval = 1000
 $ticker.Add_Tick({
-    if (-not $script:session) { return }
-    if (-not $script:session.Process.HasExited) {
-        $mins = [int]((Get-Date) - $script:session.Started).TotalMinutes
-        Set-Status "Playing $($script:session.Game.title) -- $mins min. XP and saves land when it closes."
+    if ($script:sessions.Count -eq 0) { return }
+    $lines = @()
+    $newMedals = @()
+    foreach ($session in @($script:sessions)) {
+        if (-not $session.Process.HasExited) { continue }
+        [void]$script:sessions.Remove($session)
+        $seconds = [int]((Get-Date) - $session.Started).TotalSeconds
+        $game = $session.Game
+        $gain = Add-PlaySession $profile $game.id $seconds
+        $backup = Backup-GameSaves $game
+        $newMedals += @(Sync-Profile)
+        $line = "$($game.title) closed after $([int]($seconds / 60)) min -- +$gain XP."
+        if ($backup) { $line += ' Saves backed up.' }
+        $lines += $line
+    }
+    if ($lines.Count -gt 0) {
+        Set-Status ($lines -join '   ')
+        Announce-Medals $newMedals
         return
     }
-    $seconds = [int]((Get-Date) - $script:session.Started).TotalSeconds
-    $game = $script:session.Game
-    $script:session = $null
-    $gain = Add-PlaySession $profile $game.id $seconds
-    $backup = Backup-GameSaves $game
-    $new = @(Sync-Profile)
-    $line = "$($game.title) closed after $([int]($seconds / 60)) min -- +$gain XP."
-    if ($backup) { $line += ' Saves backed up.' }
-    Set-Status $line
-    Announce-Medals $new
+    $live = $script:sessions[0]
+    $mins = [int]((Get-Date) - $live.Started).TotalMinutes
+    Set-Status "Playing $($live.Game.title) -- $mins min. XP and saves land when it closes."
 })
 $ticker.Start()
 
 $list.Add_SelectedIndexChanged({ Show-Game (Selected-Game) })
+$list.Add_ColumnClick({
+    param($sender, $e)
+    if ($script:sortColumn -eq $e.Column) {
+        $script:sortAscending = -not $script:sortAscending
+    } else {
+        $script:sortColumn = $e.Column
+        $script:sortAscending = $true
+    }
+    Restore-Selection
+})
 $list.Add_DoubleClick({
     $game = Selected-Game
     if ($game -and (($game.kind -eq 'page') -or ($game.kind -ne 'soon' -and (Test-GameReady $game)))) { Start-Game $game }
@@ -524,8 +570,19 @@ $backupButton.Add_Click({
 $form.Add_Shown({
     Update-ProfileLabel
     $null = Sync-Profile
+    if ($settings.wholeLibrary -and -not $allBox.Checked) { $allBox.Checked = $true }
     Restore-Selection
     $list.Focus()
+})
+
+$form.Add_FormClosing({
+    if ($SelfTest) { return }
+    $settings.wholeLibrary = $allBox.Checked
+    $settings.width = $form.Width
+    $settings.height = $form.Height
+    $game = Selected-Game
+    if ($game) { $settings.lastGame = $game.id }
+    try { Save-Settings $settings } catch { }
 })
 
 if ($SelfTest) {
@@ -537,10 +594,20 @@ if ($SelfTest) {
     Write-Host ("selftest: {0} rows in the list, title '{1}', profile level {2}, library data {3} titles" -f `
         $rows, $title.Text, (Get-LevelInfo ([int]$profile.xp)).Level, $titles.Count)
     if ($rows -lt 1) { Write-Host 'selftest FAILED: the list is empty'; exit 1 }
+    if ($libraryCount -le $games.Count) { Write-Host 'selftest FAILED: the library count did not beat the catalog'; exit 1 }
     $allBox.Checked = $true
     [System.Windows.Forms.Application]::DoEvents()
     Write-Host ("selftest: whole library on -> {0} rows" -f $list.Items.Count)
     if ($titles.Count -gt 0 -and $list.Items.Count -le $rows) { Write-Host 'selftest FAILED: whole library added nothing'; exit 1 }
+    $script:sortColumn = 0
+    $script:sortAscending = $true
+    Restore-Selection
+    $first = ([string]$list.Items[0].Text).ToLower()
+    $last = ([string]$list.Items[$list.Items.Count - 1].Text).ToLower()
+    Write-Host ("selftest: sorted by title, first '{0}', last '{1}'" -f $first, $last)
+    if ($first -gt $last) { Write-Host 'selftest FAILED: sorting did not sort'; exit 1 }
+    $script:sortColumn = -1
+    Restore-Selection
     $form.Close()
     Write-Host 'selftest OK'
     exit 0

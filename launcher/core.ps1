@@ -338,3 +338,60 @@ function Get-WholeLibrary($Catalog, $Titles) {
     }
     return $all
 }
+
+function Get-LibraryCount($Catalog, $Titles) {
+    # How many rows the whole library really has: the catalog's ports plus every title
+    # no port covers yet, counted once each. The header and the checkbox say this number.
+    $known = @{}
+    foreach ($g in @($Catalog.games)) { $known["$($g.title)".Trim().ToLower()] = $true }
+    $extra = 0
+    foreach ($t in @($Titles)) {
+        $key = "$t".Trim().ToLower()
+        if (-not $key -or $known.ContainsKey($key)) { continue }
+        $known[$key] = $true
+        $extra++
+    }
+    return @($Catalog.games).Count + $extra
+}
+
+# --- settings: the window remembers how it was left -----------------------------------
+#
+# settings.json sits beside profile.json: the whole-library checkbox, the game that was
+# picked, and the window's size. Written when the window closes; a missing or broken file
+# just means the defaults.
+
+function Get-SettingsPath {
+    return (Join-Path (Get-WiiNativeRoot) 'settings.json')
+}
+
+function New-Settings {
+    return @{ wholeLibrary = $false; lastGame = ''; width = 0; height = 0 }
+}
+
+function Read-Settings {
+    $settings = New-Settings
+    $path = Get-SettingsPath
+    if (-not (Test-Path -LiteralPath $path)) { return $settings }
+    try {
+        $data = Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json
+        $settings.wholeLibrary = [bool]$data.wholeLibrary
+        $settings.lastGame = [string]$data.lastGame
+        if ($data.width) { $settings.width = [int]$data.width }
+        if ($data.height) { $settings.height = [int]$data.height }
+    } catch { }
+    return $settings
+}
+
+function Save-Settings($Settings) {
+    $path = Get-SettingsPath
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $path) | Out-Null
+    ($Settings | ConvertTo-Json -Depth 4) | Set-Content -LiteralPath $path -Encoding UTF8
+}
+
+function Format-Size([long]$Bytes) {
+    # A download's size in the words a person reads: "182 MB", "1.6 GB".
+    if ($Bytes -ge 1GB) { return ('{0:0.0} GB' -f ($Bytes / 1GB)) }
+    if ($Bytes -ge 1MB) { return ('{0:0} MB' -f [math]::Round($Bytes / 1MB)) }
+    if ($Bytes -ge 1KB) { return ('{0:0} KB' -f [math]::Round($Bytes / 1KB)) }
+    return "$Bytes B"
+}
