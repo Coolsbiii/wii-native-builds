@@ -69,6 +69,9 @@ it runs on, and `WiiNative.bat` starts it with `-ExecutionPolicy Bypass`.
 | Mario Sports Mix | 2010 | wii-recomp | [Coolsbiii/mario-sports-mix-pc](https://github.com/Coolsbiii/mario-sports-mix-pc) | project page (built from your disc) |
 | Star Wars Battlefront III | 2008 | static recompilation | [xbenjames/SWBF3-PC](https://github.com/xbenjames/SWBF3-PC) | project page |
 | Harvest Moon: Animal Parade | 2009 | static recompilation | [RodoLy/HarvestMoonAnimalParadeRecomp](https://github.com/RodoLy/HarvestMoonAnimalParadeRecomp) | zip |
+| Muramasa: The Demon Blade | 2009 | static recompilation | [cyberbad/Murarecomp](https://github.com/cyberbad/Murarecomp) | zip |
+| Zangeki no Reginleiv | 2010 | static recompilation | [LUCKYnWILD/Zangeki-no-Reginleiv-ReSlashed](https://github.com/LUCKYnWILD/Zangeki-no-Reginleiv-ReSlashed) | zip |
+| Final Fantasy IV: The After Years | 2009 | static recompilation | [ff4tay-pixel/ff4tay-recomp](https://github.com/ff4tay-pixel/ff4tay-recomp) | zip |
 
 ## Profile, medals and the whole library
 

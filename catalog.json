@@ -520,6 +520,48 @@
       "needsDisc": true,
       "blurb": "Harvest Moon: Animal Parade statically recompiled for Windows: the map fills the wide screen, with cheats and a panel to set your money, stamina, tools and items.",
       "notes": "USA disc (RBIEE9) or European (RBIP99). The project calls it experimental: expect graphical glitches. Unzip, run the exe and point it at your disc; the first start compiles the game once."
+    },
+    {
+      "id": "RSFE",
+      "title": "Muramasa: The Demon Blade",
+      "year": 2009,
+      "players": 1,
+      "engine": "static recompilation",
+      "repo": "cyberbad/Murarecomp",
+      "kind": "zip",
+      "asset": "Murarecomp-*-Win64.zip",
+      "exe": ["Murarecomp.exe"],
+      "needsDisc": true,
+      "blurb": "Muramasa: The Demon Blade (Wii, Europe) as a native Windows program: its own desktop launcher with RVZ choice and drag and drop, internal resolution from 1x to 4x, Xbox and DualSense button prompts.",
+      "notes": "European disc (RSFP99) as RVZ, Vulkan and an x86-64-v3 CPU, about 5 GB free. Run Murarecomp.exe, choose your RVZ and wait for the game to be ready, then press Jouer. Needs .NET Framework 4.8."
+    },
+    {
+      "id": "RZPJ",
+      "title": "Zangeki no Reginleiv",
+      "year": 2010,
+      "players": 1,
+      "engine": "static recompilation",
+      "repo": "LUCKYnWILD/Zangeki-no-Reginleiv-ReSlashed",
+      "kind": "zip",
+      "asset": "Zangeki-no-Reginleiv-ReSlashed-*-Windows-x64.zip",
+      "exe": ["Reginleiv.exe"],
+      "needsDisc": true,
+      "blurb": "Zangeki no Reginleiv: ReSlashed -- Sandlot's 2010 Wii action game recompiled natively for Windows: 4K, a steady 60 fps, gamepad and keyboard-and-mouse controls, and real Wii Remotes through a Mayflash DolphinBar.",
+      "notes": "Your own disc image. Start Reginleiv.exe and point it at the disc; the first start builds the game once. The mouse belongs to the game while its window is in front; Esc or Alt+Tab frees it."
+    },
+    {
+      "id": "WF4E",
+      "title": "Final Fantasy IV: The After Years",
+      "year": 2009,
+      "players": 1,
+      "engine": "static recompilation",
+      "repo": "ff4tay-pixel/ff4tay-recomp",
+      "kind": "zip",
+      "asset": "FF4-The-After-Years-PC.zip",
+      "exe": ["FF4 The After Years.exe"],
+      "needsDisc": true,
+      "blurb": "Final Fantasy IV: The After Years (WiiWare) as a native Windows program: band levels and effects, new atmosphere lighting, story select, reworked menus and battle, and many fixes.",
+      "notes": "Needs your own American WiiWare WAD (WF4E); its launcher builds the game from it the first time (a few minutes). The DLC WAD can be added at the same time or later with Add DLC. Extract the zip and run FF4 The After Years.exe."
     }
   ]
 }
