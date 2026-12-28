@@ -123,6 +123,14 @@ try {
     Check 'whole library is bigger than the catalog' ($all.Count -eq $games.Count + 2)
     Check 'a soon game says no port yet' ((Get-GameStatusText ($all | Where-Object { $_.kind -eq 'soon' } | Select-Object -First 1)) -eq 'no port yet')
 
+    # the notes line: disc reminder only when the game really needs a disc
+    Check 'a disc game leads with the disc reminder' ((Get-GameNotes ([pscustomobject]@{ kind = 'zip'; needsDisc = $true; notes = 'Bring it.' })) -eq 'You need your own disc image. Bring it.')
+    Check 'a game that ships its data has no disc reminder' ((Get-GameNotes ([pscustomobject]@{ kind = 'zip'; needsDisc = $false; notes = 'No disc needed: the download is the game.' })) -eq 'No disc needed: the download is the game.')
+    Check 'a soon row shows its own note' ((Get-GameNotes ([pscustomobject]@{ kind = 'soon'; needsDisc = $true; notes = 'Listed from the library.' })) -eq 'Listed from the library.')
+
+    $sortedSoon = @(Get-WholeLibrary $catalog @('Zelda Thing', 'Crash Thing', 'Mario Thing') | Where-Object { $_.kind -eq 'soon' } | ForEach-Object { $_.title })
+    Check 'unported titles come out A to Z' (($sortedSoon -join ',') -eq 'Crash Thing,Mario Thing,Zelda Thing')
+
     # the count the header shows: ports plus unported titles, nothing counted twice
     Check 'the library count adds the unported titles' ((Get-LibraryCount $catalog $titles) -eq $games.Count + 2)
     Check 'a title listed twice is counted once' ((Get-LibraryCount $catalog @('Some Game Nobody Ported', 'Some Game Nobody Ported')) -eq $games.Count + 1)

@@ -65,10 +65,10 @@ it runs on, and `WiiNative.bat` starts it with `-ExecutionPolicy Bypass`.
 | Wii Party | 2010 | static recompilation | [arelkair/wiiparty-recomp](https://github.com/arelkair/wiiparty-recomp) | zip |
 | Geometry Wars: Galaxies | 2007 | static recompilation | [darkuni/geometry-wars-wii-recomp](https://github.com/darkuni/geometry-wars-wii-recomp) | zip |
 | TARGET: Terror | 2009 | static recompilation | [darkuni/target-terror-wii-recomp](https://github.com/darkuni/target-terror-wii-recomp) | zip |
-| PokePark Wii: Pikachu's Adventure | 2009 | static recompilation | [MildRain479/PokePark-Wiicompiled](https://github.com/MildRain479/PokePark-Wiicompiled) | project page |
-| Resident Evil: The Darkside Chronicles | 2009 | static recompilation | [darkuni/resident-evil-darkside-chronicles-recomp](https://github.com/darkuni/resident-evil-darkside-chronicles-recomp) | project page |
+| PokePark Wii: Pikachu's Adventure | 2009 | static recompilation | [MildRain479/PokePark-Wiicompiled](https://github.com/MildRain479/PokePark-Wiicompiled) | zip |
+| Resident Evil: The Darkside Chronicles | 2009 | static recompilation | [darkuni/resident-evil-darkside-chronicles-recomp](https://github.com/darkuni/resident-evil-darkside-chronicles-recomp) | zip |
 | Mario Sports Mix | 2010 | wii-recomp | [Coolsbiii/mario-sports-mix-pc](https://github.com/Coolsbiii/mario-sports-mix-pc) | project page (built from your disc) |
-| Star Wars Battlefront III | 2008 | static recompilation | [xbenjames/SWBF3-PC](https://github.com/xbenjames/SWBF3-PC) | project page |
+| Star Wars Battlefront III | 2008 | static recompilation | [xbenjames/SWBF3-PC](https://github.com/xbenjames/SWBF3-PC) | zip (no disc needed) |
 | Harvest Moon: Animal Parade | 2009 | static recompilation | [RodoLy/HarvestMoonAnimalParadeRecomp](https://github.com/RodoLy/HarvestMoonAnimalParadeRecomp) | zip |
 | Muramasa: The Demon Blade | 2009 | static recompilation | [cyberbad/Murarecomp](https://github.com/cyberbad/Murarecomp) | zip |
 | Zangeki no Reginleiv | 2010 | static recompilation | [LUCKYnWILD/Zangeki-no-Reginleiv-ReSlashed](https://github.com/LUCKYnWILD/Zangeki-no-Reginleiv-ReSlashed) | zip |
@@ -90,7 +90,7 @@ it runs on, and `WiiNative.bat` starts it with `-ExecutionPolicy Bypass`.
   one back and keeps the saves you had as a new backup first.
 - **The whole Wii library**: the checkbox loads `data/wii-titles.json` (every Wii title
   GameDB-Wii knows) into the list behind the catalog's ports, filterable like the rest.
-  Titles without a native port say so; the ports come first.
+  Titles without a native port say so, A to Z; the ports come first.
 - **Profile window**: the Profile button opens the full page: level and XP bar, the medal
   list, and your playtime per game.
 

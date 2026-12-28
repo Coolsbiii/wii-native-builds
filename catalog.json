@@ -234,12 +234,12 @@
       "players": 1,
       "engine": "static recompilation",
       "repo": "MildRain479/PokePark-Wiicompiled",
-      "kind": "page",
-      "asset": "",
-      "exe": [],
+      "kind": "zip",
+      "asset": "PokePark-Wiicompiled-*-windows-x64.zip",
+      "exe": ["PokePark.exe"],
       "needsDisc": true,
-      "blurb": "A native PC port of PokePark Wii: Pikachu's Adventure by static recompilation (open beta). No game data included.",
-      "notes": "Opens the project page; take its Windows build from releases."
+      "blurb": "PokePark Wii: Pikachu's Adventure as a native Windows program: static recompilation, open beta, with the park's attractions and mini-games at higher resolution and its own renderer settings.",
+      "notes": "USA disc (R8AE01). Unzip and run PokePark.exe, then choose your disc image. A European or Japanese disc can add its languages once the USA disc is in place (Options > Gameplay > Language)."
     },
     {
       "id": "RB4E",
@@ -248,12 +248,12 @@
       "players": 2,
       "engine": "static recompilation",
       "repo": "darkuni/resident-evil-darkside-chronicles-recomp",
-      "kind": "page",
-      "asset": "",
-      "exe": [],
+      "kind": "zip",
+      "asset": "DarksideChronicles-*-win64.zip",
+      "exe": ["darksidechronicles.exe"],
       "needsDisc": true,
-      "blurb": "Resident Evil: The Darkside Chronicles recompiled to run on the PC: the Wii on-rails shooter, native, no emulator.",
-      "notes": "Opens the project page; take its Windows build from releases."
+      "blurb": "Resident Evil: The Darkside Chronicles (Wii, SBDE08) recompiled to native Windows: mouse, gamepad or real Wii Remote pointer aiming, Nunchuk camera, shake to reload, optional 60 fps, higher resolution, widescreen and MSAA.",
+      "notes": "Put your own disc image (.iso, .ciso or .wbfs) in the game folder and run darksidechronicles.exe; the first start builds the game folder from it. F1/Esc opens the settings, and the controls are in its README.txt."
     },
     {
       "id": "RZTE",
@@ -500,12 +500,12 @@
       "players": 2,
       "engine": "static recompilation",
       "repo": "xbenjames/SWBF3-PC",
-      "kind": "page",
-      "asset": "",
-      "exe": [],
-      "needsDisc": true,
-      "blurb": "KadeFett's recompilation of the Wii build of Star Wars Battlefront III, running on the PC.",
-      "notes": "Opens the project page: take the Windows download from its releases."
+      "kind": "zip",
+      "asset": "SWBF3_PC_*.zip",
+      "exe": ["BattlefrontIII*.exe"],
+      "needsDisc": false,
+      "blurb": "KadeFett's recompilation of the unfinished Star Wars: Battlefront III, built from Free Radical's Wii build: campaign, Instant Action and online matches, keyboard and mouse, controllers, ultrawide and PC graphics.",
+      "notes": "No disc needed: the download is the game. The zip carries the manager and the game, so Play starts the game and the manager updates it and adds the optional mods."
     },
     {
       "id": "RBIE",

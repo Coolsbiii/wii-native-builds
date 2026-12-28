@@ -103,6 +103,15 @@ function Get-GameStatusText($Game) {
     return 'not installed'
 }
 
+function Get-GameNotes($Game) {
+    # The line under a game's blurb: its own notes, led by the disc reminder when it needs one.
+    # A game whose download already carries the data (kind zip/installer, needsDisc false) gets
+    # the notes alone.
+    if ($Game.kind -eq 'soon') { return [string]$Game.notes }
+    if ($Game.needsDisc) { return "You need your own disc image. $($Game.notes)" }
+    return [string]$Game.notes
+}
+
 function Get-CacheDir($Game) {
     return (Join-Path (Join-Path (Get-WiiNativeRoot) 'cache') $Game.id)
 }
@@ -322,13 +331,17 @@ function Read-WiiTitles([string]$Path) {
 }
 
 function Get-WholeLibrary($Catalog, $Titles) {
-    # The catalog's native ports first, then every other Wii title with no port yet.
+    # The catalog's native ports first, then every other Wii title with no port yet, A to Z.
     $known = @{}
     foreach ($g in @($Catalog.games)) { $known[$g.title.ToLower()] = $true }
     $all = New-Object System.Collections.Generic.List[object]
     foreach ($g in @($Catalog.games)) { $all.Add($g) }
+    $extras = New-Object System.Collections.Generic.List[string]
     foreach ($t in @($Titles)) {
         if ($known.ContainsKey($t.ToLower())) { continue }
+        $extras.Add($t)
+    }
+    foreach ($t in @($extras | Sort-Object)) {
         $all.Add([pscustomobject]@{
             id = 'wii:' + $t; title = $t; year = ''; players = ''; engine = 'no native port yet'
             repo = ''; kind = 'soon'; asset = ''; exe = @(); needsDisc = $true

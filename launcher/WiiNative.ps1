@@ -282,7 +282,7 @@ function Show-Game($game) {
     }
     $meta.Text = "$($game.year)  -  $($game.players) player(s)  -  $($game.engine)  -  github.com/$($game.repo)"
     $blurb.Text = $game.blurb
-    $notes.Text = "You need your own disc image. $($game.notes)"
+    $notes.Text = Get-GameNotes $game
     if ($profile.games.ContainsKey($game.id)) {
         $entry = $profile.games[$game.id]
         $playedLine.Text = ("Played {0} min in {1} session(s) -- last {2}" -f [int][double]$entry.minutes, [int]$entry.sessions, $entry.last)
