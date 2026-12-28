@@ -67,6 +67,7 @@
       "repo": "bonllavier/Corruption_3-PC",
       "kind": "zip",
       "asset": "Corruption_3-PC-*-win64.zip",
+      "exclude": "*Trilogy*",
       "exe": ["Corruption_3*.exe"],
       "needsDisc": true,
       "blurb": "Metroid Prime 3: Corruption, USA disc, statically recompiled to native Windows and Linux: mouse look, gamepad or Wii Remote controls, and the Metroid Prime Trilogy discs as an optional add-on.",

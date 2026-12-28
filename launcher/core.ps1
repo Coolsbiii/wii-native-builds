@@ -54,10 +54,11 @@ function Get-CatalogErrors($Catalog) {
     return $errors
 }
 
-function Select-Asset($Assets, [string]$Pattern) {
-    # GitHub hands the release's files back in upload order; the newest match wins.
+function Select-Asset($Assets, [string]$Pattern, [string]$Exclude = '') {
+    # GitHub hands the release's files back in upload order; the newest match wins, unless
+    # the entry names a pattern to leave out (an add-on that also matches, say).
     foreach ($asset in @($Assets)) {
-        if ($asset.name -like $Pattern) { return $asset }
+        if ($asset.name -like $Pattern -and (-not $Exclude -or $asset.name -notlike $Exclude)) { return $asset }
     }
     return $null
 }

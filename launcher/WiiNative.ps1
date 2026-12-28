@@ -338,7 +338,7 @@ function Install-Game($game) {
     New-Item -ItemType Directory -Force -Path $cache | Out-Null
     Set-Status "Looking up the latest release of $($game.repo)..."
     $release = Get-LatestRelease $game.repo
-    $asset = Select-Asset $release.assets $game.asset
+    $asset = Select-Asset $release.assets $game.asset $game.exclude
     if (-not $asset) {
         throw "The latest release of $($game.repo) has no file matching '$($game.asset)'. Open the project page and see what it ships."
     }

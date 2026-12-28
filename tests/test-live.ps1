@@ -13,7 +13,7 @@ foreach ($game in @($catalog.games)) {
     $checked++
     try {
         $release = Get-LatestRelease $game.repo
-        $asset = Select-Asset $release.assets $game.asset
+        $asset = Select-Asset $release.assets $game.asset $game.exclude
         if ($asset) {
             Write-Host ("ok   {0,-6} {1} -> {2} ({3} MB)" -f $game.id, $game.title, $asset.name, [int]($asset.size / 1MB))
         } else {

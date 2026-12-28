@@ -36,6 +36,11 @@ $assets = @(
 Check 'the Windows zip is picked' ((Select-Asset $assets '*-Windows.zip').name -eq 'Thing-v1-Windows.zip')
 Check 'a pattern matching nothing gives null' ($null -eq (Select-Asset $assets '*-macOS.dmg'))
 Check 'the newest shape of the name still matches' ((Select-Asset @([pscustomobject]@{ name = 'x-win64.zip' }) '*-win64.zip').name -eq 'x-win64.zip')
+$withAddon = @(
+    [pscustomobject]@{ name = 'Game-v1-Trilogy-addon-win64.zip' },
+    [pscustomobject]@{ name = 'Game-v1-win64.zip' }
+)
+Check 'an add-on is left out when the entry says so' ((Select-Asset $withAddon 'Game-*-win64.zip' '*Trilogy*').name -eq 'Game-v1-win64.zip')
 
 # --- what counts as installed -------------------------------------------------------
 $env:WII_NATIVE_ROOT = Join-Path ([IO.Path]::GetTempPath()) ('wiinative-test-' + [Guid]::NewGuid().ToString('N'))
