@@ -332,7 +332,7 @@ function Get-WholeLibrary($Catalog, $Titles) {
         $all.Add([pscustomobject]@{
             id = 'wii:' + $t; title = $t; year = ''; players = ''; engine = 'no native port yet'
             repo = ''; kind = 'soon'; asset = ''; exe = @(); needsDisc = $true
-            blurb = 'No native PC port of this game exists in the catalog yet. The 29 ports above are what runs natively today; add one here when a project ships.'
+            blurb = "No native PC port of this game exists in the catalog yet. The $($known.Count) ports are what runs natively today; add one here when a project ships."
             notes = 'Listed from the full Wii library (GameDB-Wii).'
         })
     }

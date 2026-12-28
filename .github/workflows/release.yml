@@ -40,6 +40,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: ./tests/test-live.ps1
 
+      - name: The launcher really starts (headless self-test)
+        shell: pwsh
+        run: pwsh -NoProfile -File ./launcher/WiiNative.ps1 -SelfTest
+
       - name: Pack the launcher
         shell: pwsh
         run: |

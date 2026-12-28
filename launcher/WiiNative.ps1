@@ -10,6 +10,11 @@
 # Around that: a profile that autosaves after every change (XP, levels, playtime, medals),
 # and a save backup after every session. The whole Wii library (GameDB-Wii) is searchable
 # behind a checkbox, so every title has a row even when its port doesn't exist yet.
+#
+#   WiiNative.bat                     the window
+#   WiiNative.ps1 -SelfTest           headless startup check for CI: builds the window,
+#                                     fills the list, prints what it got, exits 0
+param([switch]$SelfTest)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -49,6 +54,7 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 try {
     $catalog = Read-Catalog (Find-PackFile 'catalog.json' $PSScriptRoot)
 } catch {
+    if ($SelfTest) { Write-Host "selftest FAILED: $($_.Exception.Message)"; exit 1 }
     [System.Windows.Forms.MessageBox]::Show($_.Exception.Message, 'Wii Native') | Out-Null
     exit 1
 }
@@ -520,5 +526,23 @@ $form.Add_Shown({
     Restore-Selection
     $list.Focus()
 })
+
+if ($SelfTest) {
+    # CI's proof that the window really starts: build it, pump the message loop once, read
+    # back what filled the list, close. Any startup failure exits non-zero with the message.
+    $form.Show()
+    [System.Windows.Forms.Application]::DoEvents()
+    $rows = $list.Items.Count
+    Write-Host ("selftest: {0} rows in the list, title '{1}', profile level {2}, library data {3} titles" -f `
+        $rows, $title.Text, (Get-LevelInfo ([int]$profile.xp)).Level, $titles.Count)
+    if ($rows -lt 1) { Write-Host 'selftest FAILED: the list is empty'; exit 1 }
+    $allBox.Checked = $true
+    [System.Windows.Forms.Application]::DoEvents()
+    Write-Host ("selftest: whole library on -> {0} rows" -f $list.Items.Count)
+    if ($titles.Count -gt 0 -and $list.Items.Count -le $rows) { Write-Host 'selftest FAILED: whole library added nothing'; exit 1 }
+    $form.Close()
+    Write-Host 'selftest OK'
+    exit 0
+}
 
 [void]$form.ShowDialog()
