@@ -276,6 +276,7 @@ function Show-Game($game) {
         $playButton.Enabled = $false
         $installButton.Enabled = $false
         $backupButton.Enabled = $false
+        $folderButton.Enabled = $false
         $installButton.Text = 'No port yet'
         Set-Status "$($game.title): no native port yet"
         return
@@ -291,8 +292,9 @@ function Show-Game($game) {
     }
     $playButton.Enabled = ($game.kind -eq 'page') -or (Test-GameReady $game)
     $installButton.Enabled = $true
-    $backupButton.Enabled = $true
-    $installButton.Text = if ($game.kind -eq 'page') { 'Open project' } else { 'Install' }
+    $backupButton.Enabled = ($game.kind -ne 'page')
+    $folderButton.Enabled = ($game.kind -ne 'page')
+    $installButton.Text = if ($game.kind -eq 'page') { 'Open project' } elseif ($updates.ContainsKey($game.id)) { 'Update' } else { 'Install' }
     Set-Status "$($game.title): $(Get-GameStatusText $game)"
 }
 
@@ -411,6 +413,12 @@ function Install-Game($game) {
 
 function Start-Game($game) {
     if (-not $game -or $game.kind -eq 'soon') { return }
+    foreach ($s in @($script:sessions)) {
+        if (-not $s.Process.HasExited -and $s.Game.id -eq $game.id) {
+            Set-Status "$($game.title) is already running."
+            return
+        }
+    }
     if ($game.kind -eq 'page') {
         Start-Process "https://github.com/$($game.repo)"
         return

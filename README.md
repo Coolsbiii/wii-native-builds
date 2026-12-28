@@ -9,7 +9,9 @@ library: pick a game, press Install, press Play.
 built and tested by CI on every push. Unzip it and run `WiiNative\WiiNative.bat`.
 
 Every entry in `catalog.json` is a real, public project. Nothing here contains game data:
-you bring your own disc image, and the game asks for it on its first start.
+you bring your own disc image, and the game asks for it on its first start. (Star Wars
+Battlefront III is the one exception: it was never released, so its download carries the
+unfinished game itself.)
 
 ## Run it
 
