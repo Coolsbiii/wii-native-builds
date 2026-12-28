@@ -117,6 +117,17 @@ try {
     Check 'an unported title is in there, marked soon' (@($all | Where-Object { $_.title -eq 'Some Game Nobody Ported' -and $_.kind -eq 'soon' }).Count -eq 1)
     Check 'whole library is bigger than the catalog' ($all.Count -eq $games.Count + 2)
     Check 'a soon game says no port yet' ((Get-GameStatusText ($all | Where-Object { $_.kind -eq 'soon' } | Select-Object -First 1)) -eq 'no port yet')
+
+    # pack layout: the zip has catalog.json beside the script, the repo one level up
+    $packRoot = Join-Path ([IO.Path]::GetTempPath()) ('wiinative-pack-' + [Guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Force -Path (Join-Path $packRoot 'launcher') | Out-Null
+    Set-Content -LiteralPath (Join-Path $packRoot 'catalog.json') -Value '{}'
+    Check 'the repo layout finds the catalog one level up' ((Find-PackFile 'catalog.json' (Join-Path $packRoot 'launcher')) -eq (Join-Path $packRoot 'catalog.json'))
+    $flatRoot = Join-Path $packRoot 'WiiNative'
+    New-Item -ItemType Directory -Force -Path $flatRoot | Out-Null
+    Set-Content -LiteralPath (Join-Path $flatRoot 'catalog.json') -Value '{}'
+    Check 'the zip layout finds the catalog beside the script' ((Find-PackFile 'catalog.json' $flatRoot) -eq (Join-Path $flatRoot 'catalog.json'))
+    Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $packRoot
 } finally {
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $env:WII_NATIVE_ROOT
 }

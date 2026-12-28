@@ -106,6 +106,16 @@ function Get-CacheDir($Game) {
     return (Join-Path (Join-Path (Get-WiiNativeRoot) 'cache') $Game.id)
 }
 
+function Find-PackFile([string]$Name, [string]$ScriptDir) {
+    # The zip ships catalog.json and data/ beside WiiNative.ps1; the repo keeps them one
+    # level up, next to launcher/. Both layouts work -- the first one found wins.
+    foreach ($dir in @($ScriptDir, (Split-Path -Parent $ScriptDir))) {
+        $path = Join-Path $dir $Name
+        if (Test-Path -LiteralPath $path) { return $path }
+    }
+    return (Join-Path $ScriptDir $Name)
+}
+
 function Get-InstalledRelease($Game) {
     # The release tag an install came from, written at install time; nothing for a fresh folder.
     $marker = Join-Path (Get-GameDir $Game) '.release'

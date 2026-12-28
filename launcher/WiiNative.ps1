@@ -47,13 +47,13 @@ $line = [System.Drawing.Color]::FromArgb(42, 42, 56)
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 try {
-    $catalog = Read-Catalog (Join-Path $repoRoot 'catalog.json')
+    $catalog = Read-Catalog (Find-PackFile 'catalog.json' $PSScriptRoot)
 } catch {
     [System.Windows.Forms.MessageBox]::Show($_.Exception.Message, 'Wii Native') | Out-Null
     exit 1
 }
 $games = @($catalog.games)
-$titles = @(Read-WiiTitles (Join-Path $repoRoot 'data/wii-titles.json'))
+$titles = @(Read-WiiTitles (Find-PackFile 'data/wii-titles.json' $PSScriptRoot))
 $updates = @{}   # game id -> the newer tag Check updates found
 
 $profile = Read-Profile
